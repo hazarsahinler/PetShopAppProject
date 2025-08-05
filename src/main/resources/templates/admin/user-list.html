@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr" layout:decorate="~{admin/layout}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="http://www.thymeleaf.org">
+<head><title>Kullanıcı Yönetimi</title></head>
+<body>
+<div layout:fragment="content">
+    <h1 class="h2">Kullanıcı Yönetimi</h1>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover table-sm">
+            <thead><tr><th>#ID</th><th>Kullanıcı Adı</th><th>Ad Soyad</th><th>E-posta</th><th>Roller</th><th>Durum</th><th>İşlemler</th></tr></thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}">1</td>
+                <td th:text="${user.username}">admin</td>
+                <td th:text="${user.fullName}">Admin User</td>
+                <td th:text="${user.email}">admin@petshop.com</td>
+                <td>
+                    <span th:each="role : ${user.roles}" th:text="${#strings.replace(role.name, 'ROLE_', '')}" class="badge bg-info me-1"></span>
+                </td>
+                <td>
+                    <span th:text="${user.enabled ? 'Aktif' : 'Pasif'}" th:classappend="${user.enabled ? 'text-success' : 'text-danger'}"></span>
+                </td>
+                <td>
+                    <a th:href="@{/admin/users/edit/{id}(id=${user.id})}" class="btn btn-sm btn-info">Düzenle</a>
+                    <a th:href="@{/admin/users/delete/{id}(id=${user.id})}" class="btn btn-sm btn-danger" onclick="return confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')">Sil</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

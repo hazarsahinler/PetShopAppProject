@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr" layout:decorate="~{admin/layout}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${pageTitle}"></title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2" th:text="${post.id == null} ? 'Yeni Blog Yazısı' : 'Yazıyı Düzenle'">Form Başlığı</h1>
+    </div>
+    <form th:action="@{/admin/blog/save}" th:object="${post}" method="post">
+        <input type="hidden" th:field="*{id}" />
+        <div class="mb-3">
+            <label for="title" class="form-label">Başlık</label>
+            <input type="text" class="form-control" id="title" th:field="*{title}" required>
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">İçerik</label>
+            <textarea class="form-control" id="content" th:field="*{content}" rows="10"></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="imageUrl" class="form-label">Resim Yolu</label>
+            <input type="text" class="form-control" id="imageUrl" th:field="*{imageUrl}" placeholder="/img/blog-yeni.jpg">
+        </div>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a th:href="@{/admin/blog}" class="btn btn-secondary">İptal</a>
+    </form>
+</div>
+</body>
+</html>

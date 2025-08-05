@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<!-- Thymeleaf namespace'ini (th) html etiketine ekliyoruz. -->
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <title>PET SHOP - Ana Sayfa</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="Free HTML Templates" name="keywords">
+    <meta content="Free HTML Templates" name="description">
+
+    <!-- Favicon ve CSS/JS dosyaları için th:href ve th:src ile dinamik linkler oluşturuyoruz. -->
+    <link th:href="@{/img/favicon.ico}" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&family=Roboto:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/lib/flaticon/font/flaticon.css}" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link th:href="@{/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+
+<body>
+<!-- Topbar (Sayfa Üst Bilgisi) Başlangıcı -->
+<div class="container-fluid border-bottom d-none d-lg-block">
+    <div class="row gx-0">
+        <div class="col-lg-4 text-center py-2">
+            <div class="d-inline-flex align-items-center">
+                <i class="bi bi-geo-alt fs-1 text-primary me-3"></i>
+                <div class="text-start">
+                    <h6 class="text-uppercase mb-1">Ofisimiz</h6>
+                    <span>123 Sokak, İstanbul, Türkiye</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center border-start border-end py-2">
+            <div class="d-inline-flex align-items-center">
+                <i class="bi bi-envelope-open fs-1 text-primary me-3"></i>
+                <div class="text-start">
+                    <h6 class="text-uppercase mb-1">E-posta</h6>
+                    <span>info@example.com</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center py-2">
+            <div class="d-inline-flex align-items-center">
+                <i class="bi bi-phone-vibrate fs-1 text-primary me-3"></i>
+                <div class="text-start">
+                    <h6 class="text-uppercase mb-1">Bizi Arayın</h6>
+                    <span>+90 212 345 6789</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Topbar (Sayfa Üst Bilgisi) Bitişi -->
+
+
+<!-- Navbar Başlangıcı -->
+<nav class="navbar navbar-expand-lg bg-white navbar-light shadow-sm py-3 py-lg-0 px-3 px-lg-0">
+    <a th:href="@{/}" class="navbar-brand ms-lg-5">
+        <h1 class="m-0 text-uppercase text-dark"><i class="bi bi-shop fs-1 text-primary me-3"></i>Pet Shop</h1>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+        <div class="navbar-nav ms-auto py-0">
+            <a th:href="@{/}" class="nav-item nav-link active">Ana Sayfa</a>
+            <a th:href="@{/about}" class="nav-item nav-link">Hakkımızda</a>
+            <a th:href="@{/service}" class="nav-item nav-link">Hizmetler</a>
+            <a th:href="@{/products}" class="nav-item nav-link">Ürünler</a>
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Sayfalar</a>
+                <div class="dropdown-menu m-0">
+                    <a th:href="@{/testimonial}" class="dropdown-item">Yorumlar</a>
+                    <a th:href="@{/blog}" class="dropdown-item">Blog</a>
+                </div>
+            </div>
+            <a th:href="@{/cart}" class="nav-item nav-link">
+                <i class="bi bi-cart-fill"></i>
+                <span class="badge bg-dark text-white ms-1 rounded-pill"
+                      th:if="${shoppingCart != null && shoppingCart.totalItems > 0}"
+                      th:text="${shoppingCart.totalItems}">0</span>
+            </a>
+
+            <!-- --- DİNAMİK KULLANICI MENÜSÜ BAŞLANGICI --- -->
+
+            <!-- sec:authorize="!isAuthenticated()" -> EĞER KULLANICI GİRİŞ YAPMAMIŞSA bu bölümü göster. -->
+            <div sec:authorize="!isAuthenticated()" class="d-flex align-items-center">
+                <a th:href="@{/login}" class="nav-item nav-link nav-contact bg-primary text-white px-5 ms-lg-5">Giriş
+                    Yap <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            <!-- sec:authorize="isAuthenticated()" -> EĞER KULLANICI GİRİŞ YAPMIŞSA bu bölümü göster. -->
+            <div sec:authorize="isAuthenticated()" class="nav-item dropdown ms-lg-4 me-lg-5">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+                   style="display: flex; align-items: center;">
+                    <i class="bi bi-person-circle fs-4 me-2"></i>
+                    <!-- sec:authentication="name" -> Giriş yapmış kullanıcının kullanıcı adını yazdır. -->
+                    <span sec:authentication="name">Kullanıcı</span>
+                </a>
+                <div class="dropdown-menu m-0">
+                    <a th:href="@{/account}" class="dropdown-item">Hesabım</a>
+                    <!-- sec:authorize="hasRole('ADMIN')" -> Sadece ADMIN rolüne sahip olanlar bu linki görür. -->
+                    <a th:href="@{/admin}" class="dropdown-item" sec:authorize="hasRole('ROLE_ADMIN')">Admin Paneli</a>
+                    <div class="dropdown-divider"></div>
+                    <!-- Çıkış yapma işlemi POST ile olmalıdır, bu yüzden bir form kullanıyoruz. -->
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- --- DİNAMİK KULLANICI MENÜSÜ BİTİŞİ --- -->
+        </div>
+    </div>
+</nav>
+
+
+<!-- Hero (Karşılama Ekranı) Başlangıcı -->
+<div class="container-fluid bg-primary py-5 mb-5 hero-header">
+    <div class="container py-5">
+        <div class="row justify-content-start">
+            <div class="col-lg-8 text-center text-lg-start">
+                <h1 class="display-1 text-uppercase text-dark mb-lg-4">Pet Shop</h1>
+                <h1 class="text-uppercase text-white mb-lg-4">Evcil Hayvanlarınızı Mutlu Edin</h1>
+                <p class="fs-4 text-white mb-lg-4">Onlar için en kaliteli ürünleri ve en iyi hizmetleri sunuyoruz.
+                    Sağlıklı ve mutlu bir yaşam için doğru yerdesiniz.</p>
+                <div class="d-flex align-items-center justify-content-center justify-content-lg-start pt-5">
+                    <a th:href="@{/about}" class="btn btn-outline-light border-2 py-md-3 px-md-5 me-5">Daha Fazlası</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero (Karşılama Ekranı) Bitişi -->
+
+
+<!-- Hakkımızda Bölümü Başlangıcı -->
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="row gx-5">
+            <div class="col-lg-5 mb-5 mb-lg-0" style="min-height: 500px;">
+                <div class="position-relative h-100">
+                    <img class="position-absolute w-100 h-100 rounded" th:src="@{/img/about.jpg}"
+                         style="object-fit: cover;">
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="border-start border-5 border-primary ps-5 mb-5">
+                    <h6 class="text-primary text-uppercase">Hakkımızda</h6>
+                    <h1 class="display-5 text-uppercase mb-0">Evcil Hayvanlarınızı Her Zaman Mutlu Ediyoruz</h1>
+                </div>
+                <h4 class="text-body mb-4">Evcil hayvanlarınızın mutluluğu ve sağlığı bizim önceliğimizdir. Uzman
+                    ekibimizle en iyi bakımı sağlıyoruz.</h4>
+                <div class="bg-light p-4">
+                    <ul class="nav nav-pills justify-content-between mb-3" id="pills-tab" role="tablist">
+                        <li class="nav-item w-50" role="presentation">
+                            <button class="nav-link text-uppercase w-100 active" id="pills-1-tab" data-bs-toggle="pill"
+                                    data-bs-target="#pills-1" type="button" role="tab" aria-controls="pills-1"
+                                    aria-selected="true">Misyonumuz
+                            </button>
+                        </li>
+                        <li class="nav-item w-50" role="presentation">
+                            <button class="nav-link text-uppercase w-100" id="pills-2-tab" data-bs-toggle="pill"
+                                    data-bs-target="#pills-2" type="button" role="tab" aria-controls="pills-2"
+                                    aria-selected="false">Vizyonumuz
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="pills-tabContent">
+                        <div class="tab-pane fade show active" id="pills-1" role="tabpanel"
+                             aria-labelledby="pills-1-tab">
+                            <p class="mb-0">Misyonumuz, her evcil hayvanın sağlıklı, güvenli ve sevgi dolu bir ortamda
+                                yaşamasını sağlamak için en kaliteli ürünleri ve hizmetleri sunmaktır.</p>
+                        </div>
+                        <div class="tab-pane fade" id="pills-2" role="tabpanel" aria-labelledby="pills-2-tab">
+                            <p class="mb-0">Vizyonumuz, bölgedeki en güvenilir ve tercih edilen evcil hayvan bakım
+                                merkezi olmak, yenilikçi yaklaşımlarla sektörde öncü olmaktır.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hakkımızda Bölümü Bitişi -->
+
+
+<!-- Hizmetler Bölümü Başlangıcı -->
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="border-start border-5 border-primary ps-5 mb-5" style="max-width: 600px;">
+            <h6 class="text-primary text-uppercase">Hizmetlerimiz</h6>
+            <h1 class="display-5 text-uppercase mb-0">Mükemmel Evcil Hayvan Bakım Hizmetlerimiz</h1>
+        </div>
+        <!-- Eğer 'services' listesi boş değilse bu bölümü göster -->
+        <div class="row g-5" th:if="${not #lists.isEmpty(services)}">
+            <!-- Her bir hizmet için bu div'i tekrarla -->
+            <div class="col-md-6" th:each="service : ${services}">
+                <div class="service-item bg-light d-flex p-4 h-100">
+                    <!-- İkonu şimdilik statik bırakıyoruz, daha sonra dinamik yapılabilir -->
+                    <i class="flaticon-house display-1 text-primary me-4"></i>
+                    <div>
+                        <h5 class="text-uppercase mb-3" th:text="${service.name}">Hizmet Adı</h5>
+                        <!-- Açıklamanın ilk 100 karakterini göster -->
+                        <p th:text="${#strings.abbreviate(service.description, 100)}">Hizmet açıklaması...</p>
+                        <a class="text-primary text-uppercase" th:href="@{/service}">Daha Fazlası<i
+                                class="bi bi-chevron-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hizmetler Bölümü Bitişi -->
+
+
+<!-- Ürünler Bölümü Başlangıcı -->
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="border-start border-5 border-primary ps-5 mb-5" style="max-width: 600px;">
+            <h6 class="text-primary text-uppercase">Ürünler</h6>
+            <h1 class="display-5 text-uppercase mb-0">Öne Çıkan Ürünlerimiz</h1>
+        </div>
+        <!-- Eğer 'featuredProducts' listesi boş değilse bu bölümü göster -->
+        <div class="owl-carousel product-carousel" th:if="${not #lists.isEmpty(featuredProducts)}">
+            <!-- Her bir ürün için bu div'i tekrarla -->
+            <div class="pb-5" th:each="product : ${featuredProducts}">
+                <div class="product-item position-relative bg-light d-flex flex-column text-center h-100">
+                    <img class="img-fluid mb-4" th:src="@{${product.imageUrl}}" alt="Ürün Resmi"
+                         style="flex-shrink: 0;">
+                    <div style="flex-grow: 1;">
+                        <h6 class="text-uppercase" th:text="${product.name}">Ürün Adı</h6>
+                        <h5 class="text-primary mb-0"
+                            th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2, 'POINT')}">$199.00</h5>
+                    </div>
+                    <div class="btn-action d-flex justify-content-center mt-auto">
+                        <!-- Sepete ekleme işlemi POST ile yapılmalıdır. -->
+                        <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post" class="d-inline">
+                            <!-- quantity (miktar) alanı eklenebilir, şimdilik varsayılan olarak 1 adet ekleyeceğiz. -->
+                            <button type="submit" class="btn btn-primary py-2 px-3"><i class="bi bi-cart"></i></button>
+                        </form>
+                        <a class="btn btn-primary py-2 px-3" th:href="@{/products/{id}(id=${product.id})}"><i
+                                class="bi bi-eye"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Ürünler Bölümü Bitişi -->
+
+
+<!-- A Planı gereği "Special Offer", "Pricing Plan" ve "Team" bölümleri kaldırılmıştır. -->
+
+
+<!-- Yorumlar Bölümü Başlangıcı -->
+<div class="container-fluid bg-testimonial py-5" style="margin: 45px 0;">
+    <div class="container py-5">
+        <div class="row justify-content-end">
+            <div class="col-lg-7">
+                <!-- Eğer 'testimonials' listesi boş değilse bu bölümü göster -->
+                <div class="owl-carousel testimonial-carousel bg-white p-5" th:if="${not #lists.isEmpty(testimonials)}">
+                    <!-- Her bir yorum için bu div'i tekrarla -->
+                    <div class="testimonial-item text-center" th:each="testimonial : ${testimonials}">
+                        <div class="position-relative mb-4">
+                            <img class="img-fluid mx-auto" th:src="@{${testimonial.imageUrl}}" alt="Müşteri Resmi">
+                            <div class="position-absolute top-100 start-50 translate-middle d-flex align-items-center justify-content-center bg-white"
+                                 style="width: 45px; height: 45px;">
+                                <i class="bi bi-chat-square-quote text-primary"></i>
+                            </div>
+                        </div>
+                        <p th:text="${testimonial.comment}">Yorum metni...</p>
+                        <hr class="w-25 mx-auto">
+                        <h5 class="text-uppercase" th:text="${testimonial.clientName}">Müşteri Adı</h5>
+                        <span>Müşteri</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Yorumlar Bölümü Bitişi -->
+
+
+<!-- Blog Bölümü Başlangıcı (Bu bölüm blog sayfasının kendisinde daha detaylı olacak, burada sadece bir özet gösterilebilir) -->
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="border-start border-5 border-primary ps-5 mb-5" style="max-width: 600px;">
+            <h6 class="text-primary text-uppercase">Blog</h6>
+            <h1 class="display-5 text-uppercase mb-0">Blogdan Son Yazılar</h1>
+        </div>
+        <!-- Blog yazıları için de benzer bir döngü kurulabilir, şimdilik statik bırakılmıştır. -->
+        <div class="row g-5">
+            <div class="col-lg-6">
+                <div class="blog-item">
+                    <div class="row g-0 bg-light overflow-hidden">
+                        <div class="col-12 col-sm-5 h-100">
+                            <img class="img-fluid h-100" th:src="@{/img/blog-1.jpg}" style="object-fit: cover;">
+                        </div>
+                        <div class="col-12 col-sm-7 h-100 d-flex flex-column justify-content-center">
+                            <div class="p-4">
+                                <div class="d-flex mb-3">
+                                    <small class="me-3"><i class="bi bi-bookmarks me-2"></i>Beslenme</small>
+                                    <small><i class="bi bi-calendar-date me-2"></i>01 Ocak, 2024</small>
+                                </div>
+                                <h5 class="text-uppercase mb-3">Doğru Mama Seçimi Nasıl Yapılır?</h5>
+                                <p>Evcil dostunuzun yaşına, ırkına ve sağlık durumuna en uygun mamayı seçmek...</p>
+                                <a class="text-primary text-uppercase" th:href="@{/blog}">Devamını Oku<i
+                                        class="bi bi-chevron-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="blog-item">
+                    <div class="row g-0 bg-light overflow-hidden">
+                        <div class="col-12 col-sm-5 h-100">
+                            <img class="img-fluid h-100" th:src="@{/img/blog-2.jpg}" style="object-fit: cover;">
+                        </div>
+                        <div class="col-12 col-sm-7 h-100 d-flex flex-column justify-content-center">
+                            <div class="p-4">
+                                <div class="d-flex mb-3">
+                                    <small class="me-3"><i class="bi bi-bookmarks me-2"></i>Eğitim</small>
+                                    <small><i class="bi bi-calendar-date me-2"></i>15 Ocak, 2024</small>
+                                </div>
+                                <h5 class="text-uppercase mb-3">Temel Tuvalet Eğitimi İpuçları</h5>
+                                <p>Yavru köpeğiniz için tuvalet eğitimi sürecini kolaylaştıran etkili yöntemler...</p>
+                                <a class="text-primary text-uppercase" th:href="@{/blog}">Devamını Oku<i
+                                        class="bi bi-chevron-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Blog Bölümü Bitişi -->
+
+
+<!-- Footer (Sayfa Alt Bilgisi) Başlangıcı -->
+<div class="container-fluid bg-light mt-5 py-5">
+    <div class="container pt-5">
+        <div class="row g-5">
+            <div class="col-lg-3 col-md-6">
+                <h5 class="text-uppercase border-start border-5 border-primary ps-3 mb-4">Bize Ulaşın</h5>
+                <p class="mb-4">Herhangi bir sorunuz veya öneriniz için bizimle iletişime geçmekten çekinmeyin.</p>
+                <p class="mb-2"><i class="bi bi-geo-alt text-primary me-2"></i>123 Sokak, İstanbul, Türkiye</p>
+                <p class="mb-2"><i class="bi bi-envelope-open text-primary me-2"></i>info@example.com</p>
+                <p class="mb-0"><i class="bi bi-telephone text-primary me-2"></i>+90 212 345 6789</p>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h5 class="text-uppercase border-start border-5 border-primary ps-3 mb-4">Hızlı Linkler</h5>
+                <div class="d-flex flex-column justify-content-start">
+                    <a class="text-body mb-2" th:href="@{/}"><i class="bi bi-arrow-right text-primary me-2"></i>Ana
+                        Sayfa</a>
+                    <a class="text-body mb-2" th:href="@{/about}"><i class="bi bi-arrow-right text-primary me-2"></i>Hakkımızda</a>
+                    <a class="text-body mb-2" th:href="@{/service}"><i class="bi bi-arrow-right text-primary me-2"></i>Hizmetlerimiz</a>
+                    <a class="text-body mb-2" th:href="@{/blog}"><i class="bi bi-arrow-right text-primary me-2"></i>Blog</a>
+                    <a class="text-body" th:href="@{/contact}"><i class="bi bi-arrow-right text-primary me-2"></i>İletişim</a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h5 class="text-uppercase border-start border-5 border-primary ps-3 mb-4">Popüler Linkler</h5>
+                <div class="d-flex flex-column justify-content-start">
+                    <a class="text-body mb-2" th:href="@{/}"><i class="bi bi-arrow-right text-primary me-2"></i>Ana
+                        Sayfa</a>
+                    <a class="text-body mb-2" th:href="@{/about}"><i class="bi bi-arrow-right text-primary me-2"></i>Hakkımızda</a>
+                    <a class="text-body mb-2" th:href="@{/service}"><i class="bi bi-arrow-right text-primary me-2"></i>Hizmetlerimiz</a>
+                    <a class="text-body mb-2" th:href="@{/blog}"><i class="bi bi-arrow-right text-primary me-2"></i>Blog</a>
+                    <a class="text-body" th:href="@{/contact}"><i class="bi bi-arrow-right text-primary me-2"></i>İletişim</a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <form action="">
+                    <h5 class="text-uppercase border-start border-5 border-primary ps-3 mb-4">İletişime Geçin</h5>
+                    <p>Sorularınız için bize bir mesaj gönderin!</p>
+                    <a th:href="@{/contact}" class="btn btn-primary py-2 px-4 mt-2">Mesaj Gönder</a>
+
+                </form>
+                <h6 class="text-uppercase mt-4 mb-3">Bizi Takip Edin</h6>
+                <div class="d-flex">
+                    <a class="btn btn-outline-primary btn-square me-2" href="#"><i class="bi bi-twitter"></i></a>
+                    <a class="btn btn-outline-primary btn-square me-2" href="#"><i class="bi bi-facebook"></i></a>
+                    <a class="btn btn-outline-primary btn-square me-2" href="#"><i class="bi bi-linkedin"></i></a>
+                    <a class="btn btn-outline-primary btn-square" href="#"><i class="bi bi-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid bg-dark text-white-50 py-4">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="mb-md-0">© <a class="text-white" href="#">PetShop</a>. Tüm Hakları Saklıdır.</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <p class="mb-0">Tasarım: <a class="text-white" href="https://htmlcodex.com">HTML Codex</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Footer (Sayfa Alt Bilgisi) Bitişi -->
+
+
+<!-- Başa Dön Butonu -->
+<a href="#" class="btn btn-primary py-3 fs-4 back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+
+<!-- JavaScript Kütüphaneleri -->
+<!-- Not: Video Modal'ı şimdilik statik bıraktım, bu nedenle onun JS'ini değiştirmedim -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/lib/easing/easing.min.js}"></script>
+<script th:src="@{/lib/waypoints/waypoints.min.js}"></script>
+<script th:src="@{/lib/owlcarousel/owl.carousel.min.js}"></script>
+
+<!-- Template Javascript Dosyası -->
+<script th:src="@{/js/main.js}"></script>
+</body>
+
+</html>

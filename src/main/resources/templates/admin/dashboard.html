@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout}">
+<head>
+    <title>Ana Panel</title>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Ana Panel</h1>
+    </div>
+
+    <!-- İstatistik Kartları -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Toplam Ürün</div>
+                <div class="card-body">
+                    <h5 class="card-title display-4" th:text="${totalProducts}">0</h5>
+                    <a th:href="@{/admin/products}" class="text-white">Detayları Gör <i class="bi bi-arrow-right-circle"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Toplam Kullanıcı</div>
+                <div class="card-body">
+                    <h5 class="card-title display-4" th:text="${totalUsers}">0</h5>
+                    <a th:href="@{/admin/users}" class="text-white">Detayları Gör <i class="bi bi-arrow-right-circle"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">Okunmamış Mesaj</div>
+                <div class="card-body">
+                    <h5 class="card-title display-4" th:text="${totalMessages}">0</h5>
+                    <a th:href="@{/admin/messages}" class="text-white">Detayları Gör <i class="bi bi-arrow-right-circle"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Son Gelen Mesajlar Listesi -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h4>Son Gelen Mesajlar</h4>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-sm">
+                    <thead>
+                    <tr>
+                        <th>Gönderen</th>
+                        <th>Konu</th>
+                        <th>Tarih</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="message : ${latestMessages}">
+                        <td th:text="${message.name}">Ayşe Yılmaz</td>
+                        <td th:text="${#strings.abbreviate(message.subject, 50)}">Konu Başlığı</td>
+                        <td th:text="${#temporals.format(message.createdAt, 'dd MMMM yyyy, HH:mm')}">Tarih</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(latestMessages)}">
+                        <td colspan="3" class="text-center">Gösterilecek yeni mesaj yok.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+
+<head>
+    <meta charset="utf-8">
+    <!-- Sayfa başlığını ürünün adıyla dinamik olarak ayarlıyoruz -->
+    <title th:text="${product.name} + ' - PET SHOP'">Ürün Detayı</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <!-- Dinamik linkler -->
+    <link th:href="@{/img/favicon.ico}" rel="icon">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&family=Roboto:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/lib/flaticon/font/flaticon.css}" rel="stylesheet">
+    <link th:href="@{/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+
+<body>
+<!-- Topbar Başlangıcı (Diğer sayfalarla aynı) -->
+<div class="container-fluid border-bottom d-none d-lg-block">
+    <!-- ... Topbar içeriği ... -->
+</div>
+<!-- Topbar Bitişi -->
+
+
+<!-- Navbar Başlangıcı -->
+<nav class="navbar navbar-expand-lg bg-white navbar-light shadow-sm py-3 py-lg-0 px-3 px-lg-0">
+    <a th:href="@{/}" class="navbar-brand ms-lg-5">
+        <h1 class="m-0 text-uppercase text-dark"><i class="bi bi-shop fs-1 text-primary me-3"></i>Pet Shop</h1>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+        <div class="navbar-nav ms-auto py-0">
+            <a th:href="@{/}" class="nav-item nav-link ">Ana Sayfa</a>
+            <a th:href="@{/about}" class="nav-item nav-link">Hakkımızda</a>
+            <a th:href="@{/service}" class="nav-item nav-link">Hizmetler</a>
+            <a th:href="@{/products}" class="nav-item nav-link">Ürünler</a>
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Sayfalar</a>
+                <div class="dropdown-menu m-0">
+                    <a th:href="@{/testimonial}" class="dropdown-item">Yorumlar</a>
+                    <a th:href="@{/blog}" class="dropdown-item">Blog</a>
+                </div>
+            </div>
+            <a th:href="@{/cart}" class="nav-item nav-link">
+                <i class="bi bi-cart-fill"></i>
+                <span class="badge bg-dark text-white ms-1 rounded-pill"
+                      th:if="${shoppingCart != null && shoppingCart.totalItems > 0}"
+                      th:text="${shoppingCart.totalItems}">0</span>
+            </a>
+
+            <!-- --- DİNAMİK KULLANICI MENÜSÜ BAŞLANGICI --- -->
+
+            <!-- sec:authorize="!isAuthenticated()" -> EĞER KULLANICI GİRİŞ YAPMAMIŞSA bu bölümü göster. -->
+            <div sec:authorize="!isAuthenticated()" class="d-flex align-items-center">
+                <a th:href="@{/login}" class="nav-item nav-link nav-contact bg-primary text-white px-5 ms-lg-5">Giriş Yap <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            <!-- sec:authorize="isAuthenticated()" -> EĞER KULLANICI GİRİŞ YAPMIŞSA bu bölümü göster. -->
+            <div sec:authorize="isAuthenticated()" class="nav-item dropdown ms-lg-4 me-lg-5">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" style="display: flex; align-items: center;">
+                    <i class="bi bi-person-circle fs-4 me-2"></i>
+                    <!-- sec:authentication="name" -> Giriş yapmış kullanıcının kullanıcı adını yazdır. -->
+                    <span sec:authentication="name">Kullanıcı</span>
+                </a>
+                <div class="dropdown-menu m-0">
+                    <a th:href="@{/account}" class="dropdown-item">Hesabım</a>
+                    <!-- sec:authorize="hasRole('ADMIN')" -> Sadece ADMIN rolüne sahip olanlar bu linki görür. -->
+                    <a th:href="@{/admin}" class="dropdown-item" sec:authorize="hasRole('ROLE_ADMIN')">Admin Paneli</a>
+                    <div class="dropdown-divider"></div>
+                    <!-- Çıkış yapma işlemi POST ile olmalıdır, bu yüzden bir form kullanıyoruz. -->
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- --- DİNAMİK KULLANICI MENÜSÜ BİTİŞİ --- -->
+        </div>
+    </div>
+</nav>
+<!-- Navbar Bitişi -->
+
+
+<!-- Ürün Detay Başlangıcı -->
+<div class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <div class="mb-5">
+                <img class="img-fluid w-100 rounded shadow-sm" th:src="@{${product.imageUrl}}" alt="Ürün Resmi">
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="mb-5">
+                <h5 class="text-uppercase text-primary" th:text="${product.category != null ? product.category.name : 'Kategorisiz'}">Kategori</h5>
+                <h1 class="display-5 text-uppercase mb-4" th:text="${product.name}">Ürün Adı</h1>
+                <h3 class="text-primary mb-4" th:text="${#numbers.formatCurrency(product.price)}">₺199.99</h3>
+                <p class="mb-4" th:text="${product.description}">Ürün açıklaması burada yer alacak.</p>
+
+                <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post" class="d-flex align-items-center">
+                    <input type="number" name="quantity" value="1" min="1" class="form-control me-3" style="width: 100px; height: 50px;">
+                    <button type="submit" class="btn btn-primary btn-lg px-4"><i class="bi bi-cart-plus-fill me-2"></i>Sepete Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Ürün Detay Bitişi -->
+
+<!-- Footer Başlangıcı (Diğer sayfalarla aynı) -->
+<div class="container-fluid bg-light mt-5 py-5">
+    <!-- ... Footer içeriği ... -->
+</div>
+<!-- Footer Bitişi -->
+
+<!-- ... JavaScript Libraries ... -->
+</body>
+</html>

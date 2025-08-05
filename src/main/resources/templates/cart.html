@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8">
+    <title th:text="${pageTitle} != null ? ${pageTitle} : 'Alışveriş Sepeti' + ' - PET SHOP'">Alışveriş Sepeti</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <!-- Dinamik linkler -->
+    <link th:href="@{/img/favicon.ico}" rel="icon">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&family=Roboto:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/lib/flaticon/font/flaticon.css}" rel="stylesheet">
+    <link th:href="@{/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+
+<body>
+<!-- Topbar Başlangıcı (Diğer sayfalarla aynı) -->
+<div class="container-fluid border-bottom d-none d-lg-block">
+    <div class="row gx-0">
+        <div class="col-lg-4 text-center py-2">
+            <div class="d-inline-flex align-items-center">
+                <i class="bi bi-geo-alt fs-1 text-primary me-3"></i>
+                <div class="text-start">
+                    <h6 class="text-uppercase mb-1">Ofisimiz</h6>
+                    <span>123 Sokak, İstanbul, Türkiye</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center border-start border-end py-2">
+            <div class="d-inline-flex align-items-center">
+                <i class="bi bi-envelope-open fs-1 text-primary me-3"></i>
+                <div class="text-start">
+                    <h6 class="text-uppercase mb-1">E-posta</h6>
+                    <span>info@example.com</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center py-2">
+            <div class="d-inline-flex align-items-center">
+                <i class="bi bi-phone-vibrate fs-1 text-primary me-3"></i>
+                <div class="text-start">
+                    <h6 class="text-uppercase mb-1">Bizi Arayın</h6>
+                    <span>+90 212 345 6789</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Topbar Bitişi -->
+
+
+<!-- Navbar Başlangıcı -->
+<nav class="navbar navbar-expand-lg bg-white navbar-light shadow-sm py-3 py-lg-0 px-3 px-lg-0">
+    <a th:href="@{/}" class="navbar-brand ms-lg-5">
+        <h1 class="m-0 text-uppercase text-dark"><i class="bi bi-shop fs-1 text-primary me-3"></i>Pet Shop</h1>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+        <div class="navbar-nav ms-auto py-0">
+            <a th:href="@{/}" class="nav-item nav-link ">Ana Sayfa</a>
+            <a th:href="@{/about}" class="nav-item nav-link">Hakkımızda</a>
+            <a th:href="@{/service}" class="nav-item nav-link">Hizmetler</a>
+            <a th:href="@{/products}" class="nav-item nav-link">Ürünler</a>
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Sayfalar</a>
+                <div class="dropdown-menu m-0">
+                    <a th:href="@{/testimonial}" class="dropdown-item">Yorumlar</a>
+                    <a th:href="@{/blog}" class="dropdown-item">Blog</a>
+                </div>
+            </div>
+            <a th:href="@{/cart}" class="nav-item nav-link">
+                <i class="bi bi-cart-fill"></i>
+                <span class="badge bg-dark text-white ms-1 rounded-pill"
+                      th:if="${shoppingCart != null && shoppingCart.totalItems > 0}"
+                      th:text="${shoppingCart.totalItems}">0</span>
+            </a>
+
+            <!-- --- DİNAMİK KULLANICI MENÜSÜ BAŞLANGICI --- -->
+
+            <!-- sec:authorize="!isAuthenticated()" -> EĞER KULLANICI GİRİŞ YAPMAMIŞSA bu bölümü göster. -->
+            <div sec:authorize="!isAuthenticated()" class="d-flex align-items-center">
+                <a th:href="@{/login}" class="nav-item nav-link nav-contact bg-primary text-white px-5 ms-lg-5">Giriş Yap <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            <!-- sec:authorize="isAuthenticated()" -> EĞER KULLANICI GİRİŞ YAPMIŞSA bu bölümü göster. -->
+            <div sec:authorize="isAuthenticated()" class="nav-item dropdown ms-lg-4 me-lg-5">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" style="display: flex; align-items: center;">
+                    <i class="bi bi-person-circle fs-4 me-2"></i>
+                    <!-- sec:authentication="name" -> Giriş yapmış kullanıcının kullanıcı adını yazdır. -->
+                    <span sec:authentication="name">Kullanıcı</span>
+                </a>
+                <div class="dropdown-menu m-0">
+                    <a th:href="@{/account}" class="dropdown-item">Hesabım</a>
+                    <!-- sec:authorize="hasRole('ADMIN')" -> Sadece ADMIN rolüne sahip olanlar bu linki görür. -->
+                    <a th:href="@{/admin}" class="dropdown-item" sec:authorize="hasRole('ROLE_ADMIN')">Admin Paneli</a>
+                    <div class="dropdown-divider"></div>
+                    <!-- Çıkış yapma işlemi POST ile olmalıdır, bu yüzden bir form kullanıyoruz. -->
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- --- DİNAMİK KULLANICI MENÜSÜ BİTİŞİ --- -->
+        </div>
+    </div>
+</nav>
+<!-- Navbar Bitişi -->
+
+
+<!-- Sepet Detayları Başlangıcı -->
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="border-start border-5 border-primary ps-5 mb-5">
+            <h1 class="display-5 text-uppercase mb-0">Alışveriş Sepetiniz</h1>
+        </div>
+
+        <div class="row gx-5" th:if="${cart != null && not #lists.isEmpty(cart.items)}">
+            <div class="col-lg-8">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Ürün</th>
+                            <th scope="col">Fiyat</th>
+                            <th scope="col">Miktar</th>
+                            <th scope="col">Toplam</th>
+                            <th scope="col">Kaldır</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${cart.items}" class="align-middle">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img th:src="@{${item.imageUrl}}" alt="Ürün Resmi" style="width: 70px; height: 70px; object-fit: cover;" class="me-3 rounded">
+                                    <a th:href="@{/products/{id}(id=${item.productId})}" class="text-dark fw-bold" th:text="${item.productName}">Ürün Adı</a>
+                                </div>
+                            </td>
+                            <td th:text="${#numbers.formatCurrency(item.price)}">₺199.99</td>
+                            <td>
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <span class="border px-3 py-1" th:text="${item.quantity}">1</span>
+                                </div>
+                            </td>
+                            <td class="fw-bold" th:text="${#numbers.formatCurrency(item.subtotal)}">₺199.99</td>
+                            <td>
+                                <a th:href="@{/cart/remove/{productId}(productId=${item.productId})}" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white text-uppercase">
+                        <h5 class="mb-0">Sepet Özeti</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center border-0 px-0 pb-0">
+                                Ara Toplam
+                                <span th:text="${#numbers.formatCurrency(cart.total)}">₺599.97</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center border-0 px-0 mb-3">
+                                <div>
+                                    <strong>Genel Toplam</strong>
+                                </div>
+                                <span><strong th:text="${#numbers.formatCurrency(cart.total)}">₺599.97</strong></span>
+                            </li>
+                        </ul>
+                        <a href="#" class="btn btn-dark btn-lg w-100">ÖDEMEYE GEÇ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${cart == null || #lists.isEmpty(cart.items)}" class="text-center py-5">
+            <i class="bi bi-cart-x" style="font-size: 5rem; color: #ccc;"></i>
+            <h3 class="display-6 mt-3">Alışveriş sepetiniz boş.</h3>
+            <p class="text-muted">Görünüşe göre sepetinize henüz bir şey eklemediniz.</p>
+            <a th:href="@{/products}" class="btn btn-primary mt-3">Alışverişe Başla</a>
+        </div>
+    </div>
+</div>
+<!-- Sepet Detayları Bitişi -->
+
+<!-- Footer Başlangıcı (Diğer sayfalarla aynı) -->
+<div class="container-fluid bg-light mt-5 py-5">
+    <!-- ... Footer içeriği ... -->
+</div>
+<!-- Footer Bitişi -->
+
+<!-- JavaScript Kütüphaneleri -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/lib/easing/easing.min.js}"></script>
+<script th:src="@{/lib/waypoints/waypoints.min.js}"></script>
+<script th:src="@{/lib/owlcarousel/owl.carousel.min.js}"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
